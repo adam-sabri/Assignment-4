@@ -1,0 +1,70 @@
+Assignment 4 Refactor Plan
+
+1. Collections that will change
+- employees collection:
+  - remove employeeId
+  - continue using _id as the MongoDB primary key
+  - optionally add a photo field for employee images
+- shifts collection:
+  - remove shiftId
+  - add an embedded employees array containing employee ObjectIds
+- assignments collection:
+  - no longer needed after migration
+  - all employee-shift relationships will be stored directly in shifts.employees
+- new collections:
+  - users
+  - sessions
+  - security_log
+
+2. Persistence functions that must be modified or removed
+- getEmployeeById(id):
+  - must change from using employeeId to using _id ObjectId
+- updateEmployee(id, name, phone):
+  - must change from employeeId query to _id query
+- getEmployeeShifts(id):
+  - must stop reading the assignments collection
+  - must query the shifts collection directly using the embedded employees array
+- old assignments-related logic:
+  - no longer needed after migration
+- new persistence functions required:
+  - getUserByUsername
+  - createSession
+  - getSessionByKey
+  - updateSessionExpiry
+  - deleteSession
+  - insertSecurityLog
+
+3. Required changes to business logic functions
+- getEmployees:
+  - prepare employee ids as strings for Handlebars links
+- getEmployeeById:
+  - work with ObjectId-based employee lookup
+- getEmployeeDetails:
+  - fetch shifts directly from shifts.employees
+- updateEmployee:
+  - keep validation but update by _id
+- add login business logic:
+  - verify username and SHA-256 password hash
+  - create a session
+- add logout business logic:
+  - remove session
+- add security logging business logic
+
+4. How embedded arrays affect update operations
+- before Assignment 4:
+  - employee-shift relationships were stored in a separate assignments collection
+- after Assignment 4:
+  - shifts contain employees as an embedded array of employee ObjectIds
+- this means:
+  - reading shifts for an employee becomes easier because one query can search for the employee ObjectId in shifts.employees
+  - when assigning an employee to a shift in future changes, the app must update the shift document itself
+  - duplicate assignments should be avoided with $addToSet instead of $push
+
+5. Risks and complications
+- route parameters are strings but MongoDB _id values are ObjectIds
+- invalid ObjectId strings can crash the program if not validated
+- Handlebars may not display ObjectIds correctly, so string versions should be prepared for templates
+- existing Assignment 3 data must be transformed carefully before the Assignment 4 app is run
+- photos must not be exposed publicly without authentication
+- sessions must expire after 5 minutes and every valid request must extend expiry by another 5 minutes
+- logging middleware must not break the main application flow

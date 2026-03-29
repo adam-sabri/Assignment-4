@@ -1,0 +1,19 @@
+<h1>Edit Employee</h1>
+
+{{#if message}}
+<div class="message">{{message}}</div>
+{{/if}}
+
+<form method="POST">
+  <p>
+    Name:
+    <input type="text" name="name" value="{{employee.name}}">
+  </p>
+
+  <p>
+    Phone:
+    <input type="text" name="phone" value="{{employee.phone}}">
+  </p>
+
+  <button type="submit">Save</button>
+</form>

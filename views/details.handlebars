@@ -1,0 +1,34 @@
+<h1>Employee Details</h1>
+
+{{#if employee}}
+
+<img class="employee-photo" src="/employee/{{employee.idString}}/photo" alt="Employee Photo" width="220">
+
+<p><strong>Name:</strong> {{employee.name}}</p>
+<p><strong>Phone:</strong> {{employee.phone}}</p>
+
+<a href="/edit/{{employee.idString}}">Edit Details</a>
+
+<h2>Shifts</h2>
+
+<table>
+<tr>
+  <th>Date</th>
+  <th>Start Time</th>
+  <th>End Time</th>
+</tr>
+
+{{#each shifts}}
+<tr>
+  <td>{{date}}</td>
+  <td class="{{#if morning}}morning{{/if}}">
+    {{startTime}}
+  </td>
+  <td>{{endTime}}</td>
+</tr>
+{{/each}}
+</table>
+
+{{else}}
+<p>Employee not found</p>
+{{/if}}
